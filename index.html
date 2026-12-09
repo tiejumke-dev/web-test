@@ -9,7 +9,18 @@
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;overflow-x:hidden}
 body{font-family:'Times New Roman',Times,serif;color:var(--ink);background:#fff;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
-svg.bg{position:fixed;inset:0;width:100%;height:100%;z-index:-2}
+
+/* Video nền tràn màn hình */
+video.bg-video{
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  z-index:-2;
+  pointer-events:none;
+}
+
 #hearts{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
 .fh{position:absolute;bottom:-60px;opacity:0;animation:float linear infinite;will-change:transform,opacity}
 @keyframes float{
@@ -78,7 +89,7 @@ main{max-width:720px;margin:0 auto;padding:20px 14px 40px;display:grid;gap:22px}
 .cloud p{margin:0 0 .85em;font-size:clamp(18px,4.8vw,21px);line-height:1.58}
 .cloud p:last-child{margin:0;text-align:right;font-size:clamp(20px,5.2vw,23px)}
 
-/* Khu vực 2 ảnh: bỏ giới hạn 48% để tự cân bằng đúng chiều cao */
+/* Khu vực 2 ảnh */
 .photos{
   display:flex;
   justify-content:space-between;
@@ -123,25 +134,10 @@ main{max-width:720px;margin:0 auto;padding:20px 14px 40px;display:grid;gap:22px}
 </style>
 </head>
 <body>
-<svg class="bg" viewBox="0 0 100 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-  <defs>
-    <filter id="b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6"/></filter>
-    <path id="h" d="M50 90 C10 60 0 35 0 25 C0 10 12 2 25 2 C38 2 47 10 50 18 C53 10 62 2 75 2 C88 2 100 10 100 25 C100 35 90 60 50 90Z"/>
-  </defs>
-  <rect width="100" height="200" fill="#fff"/>
-  <g filter="url(#b)" transform="translate(50 100)">
-    <use href="#h" transform="scale(2.5) translate(-50 -48)" fill="#cfe7f7"/>
-    <use href="#h" transform="scale(2.15) translate(-50 -48)" fill="#fff"/>
-    <use href="#h" transform="scale(1.95) translate(-50 -48)" fill="#dcefcf"/>
-    <use href="#h" transform="scale(1.6) translate(-50 -48)" fill="#fff"/>
-    <use href="#h" transform="scale(1.4) translate(-50 -48)" fill="#f6cfdd"/>
-    <use href="#h" transform="scale(1.08) translate(-50 -48)" fill="#fff"/>
-    <use href="#h" transform="scale(.92) translate(-50 -48)" fill="#cfe7f7"/>
-    <use href="#h" transform="scale(.55) translate(-50 -48)" fill="#dcefcf"/>
-  </g>
-  <g fill="#cfe7f7"><path d="M12 42l1.2 3 3 1.2-3 1.2L12 50.4l-1.2-3-3-1.2 3-1.2z"/><path d="M86 70l1 2.4 2.4 1-2.4 1L86 77l-1-2.6-2.4-1 2.4-1z"/><path d="M20 150l1.2 3 3 1.2-3 1.2-1.2 3-1.2-3-3-1.2 3-1.2z"/></g>
-  <g fill="#fff"><path d="M78 118l1.4 3.4 3.4 1.4-3.4 1.4-1.4 3.4-1.4-3.4-3.4-1.4 3.4-1.4z"/><path d="M70 170l1.8 4.4 4.4 1.8-4.4 1.8-1.8 4.4-1.8-4.4-4.4-1.8 4.4-1.8z"/></g>
-</svg>
+
+<video class="bg-video" id="bgVideo" autoplay muted loop playsinline preload="auto">
+  <source src="4176381-uhd_2160_4096_25fps.mp4" type="video/mp4">
+</video>
 
 <div id="hearts" aria-hidden="true"></div>
 
@@ -182,10 +178,16 @@ main{max-width:720px;margin:0 auto;padding:20px 14px 40px;display:grid;gap:22px}
 </main>
 
 <script>
+/* tự kích hoạt lại video nền nếu điện thoại bật chế độ tiết kiệm pin */
+const bgVideo=document.getElementById('bgVideo');
+function ensureBgVideo(){if(bgVideo&&bgVideo.paused)bgVideo.play().catch(()=>{})}
+document.addEventListener('touchstart',ensureBgVideo,{once:true});
+document.addEventListener('click',ensureBgVideo,{once:true});
+
 /* nhạc */
 const audio=document.getElementById('audio'),btn=document.getElementById('play'),box=document.getElementById('player');
 function sync(){const p=!audio.paused;box.classList.toggle('playing',p);btn.textContent=p?'❚❚':'▶';btn.setAttribute('aria-label',p?'Tạm dừng':'Phát nhạc')}
-btn.onclick=()=>{audio.paused?audio.play().catch(()=>alert('Chưa tải được file nhạc.')):audio.pause()};
+btn.onclick=()=>{ensureBgVideo();audio.paused?audio.play().catch(()=>alert('Chưa tải được file nhạc.')):audio.pause()};
 audio.onplay=audio.onpause=sync;
 
 /* trái tim bay */
@@ -239,32 +241,4 @@ function measureVisible(img){
 
 let mBoy=null,mGirl=null;
 function balancePhotos(){
-  if(!boyImg.complete||!girlImg.complete||!boyImg.naturalWidth||!girlImg.naturalWidth)return;
-  try{
-    if(!mBoy)mBoy=measureVisible(boyImg);
-    if(!mGirl)mGirl=measureVisible(girlImg);
-    const availW=photosEl.clientWidth-24;
-    let targetVisH=Math.min(205,Math.max(145,window.innerWidth*0.42));
-    let hBoy=targetVisH/mBoy.visRatio;
-    let hGirl=targetVisH/mGirl.visRatio;
-    const totalW=hBoy*mBoy.aspect+hGirl*mGirl.aspect;
-    if(totalW>availW){
-      const k=availW/totalW;
-      hBoy*=k;
-      hGirl*=k;
-    }
-    boyImg.style.height=hBoy.toFixed(1)+'px';
-    girlImg.style.height=hGirl.toFixed(1)+'px';
-    boyImg.style.marginBottom=(-mBoy.botPad*hBoy).toFixed(1)+'px';
-    girlImg.style.marginBottom=(-mGirl.botPad*hGirl).toFixed(1)+'px';
-    bubbleTail.style.bottom=`calc(100% - ${(mBoy.topPad*hBoy).toFixed(1)}px)`;
-  }catch(e){}
-}
-
-boyImg.addEventListener('load',balancePhotos);
-girlImg.addEventListener('load',balancePhotos);
-window.addEventListener('resize',balancePhotos);
-balancePhotos();
-</script>
-</body>
-</html>
+  if(!boyImg.complete||!girlImg.complete||!boy
