@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gửi An</title>
 <style>
-:root{--ink:#4a4458;--pink:#f6cfdd;--card:rgba(255,255,255,.82)}
+:root{--ink:#4a4458;--pink:#f6cfdd;--rose:#d64b7a;--card:rgba(255,255,255,.82)}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;overflow-x:hidden}
 body{font-family:'Times New Roman',Times,serif;color:var(--ink);background:linear-gradient(135deg,#ffeef4 0%,#e8f4fc 100%);padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
@@ -19,6 +19,7 @@ video.bg-video{
   object-fit:cover;
   z-index:-2;
   pointer-events:none;
+  transition:opacity .4s ease;
 }
 
 #hearts{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
@@ -29,8 +30,10 @@ video.bg-video{
   50%{transform:translate(var(--sway),-55vh) rotate(12deg) scale(1)}
   100%{transform:translate(calc(var(--sway) * -1),-115vh) rotate(-8deg) scale(1.1);opacity:0}
 }
-main{max-width:720px;margin:0 auto;padding:20px 14px 40px;display:grid;gap:18px}
 
+main{max-width:720px;margin:0 auto;padding:20px 14px 48px;display:grid;gap:18px}
+
+/* Thanh phát nhạc */
 .player{justify-self:start;display:flex;align-items:center;gap:12px;background:var(--card);border-radius:999px;padding:8px 18px 8px 8px;box-shadow:0 6px 24px rgba(160,140,190,.25);backdrop-filter:blur(8px)}
 .player button{width:44px;height:44px;border-radius:50%;border:0;background:var(--pink);color:var(--ink);font-size:18px;cursor:pointer}
 .player button:focus-visible{outline:3px solid #8fb9e6;outline-offset:2px}
@@ -40,6 +43,11 @@ main{max-width:720px;margin:0 auto;padding:20px 14px 40px;display:grid;gap:18px}
 .playing .bars i{animation:eq .8s ease-in-out infinite alternate}
 .playing .bars i:nth-child(2){animation-delay:.2s}.playing .bars i:nth-child(3){animation-delay:.4s}
 @keyframes eq{to{height:18px}}
+
+/* Chuyển trang mượt */
+.view{display:grid;gap:18px;animation:fadeIn .45s ease}
+.view.hidden{display:none}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
 /* Khung trái tim kỉ niệm 156 ngày bên trái */
 .love-heart{
@@ -54,54 +62,24 @@ main{max-width:720px;margin:0 auto;padding:20px 14px 40px;display:grid;gap:18px}
   filter:drop-shadow(0 8px 18px rgba(185,125,160,.34));
   animation:heartPulse 3.6s ease-in-out infinite;
 }
-.love-heart svg{
-  position:absolute;
-  inset:0;
-  width:100%;
-  height:100%;
-}
-.love-heart-text{
-  position:relative;
-  z-index:1;
-  text-align:center;
-  padding:0 22px 12px;
-  line-height:1.25;
-  color:var(--ink);
-}
-.love-heart-text span{
-  display:block;
-  font-size:clamp(13px,3.4vw,14.5px);
-  font-weight:700;
-}
-.love-heart-text strong{
-  display:block;
-  font-size:clamp(18px,4.8vw,21px);
-  color:#d64b7a;
-  margin:2px 0;
-}
+.love-heart svg{position:absolute;inset:0;width:100%;height:100%}
+.love-heart-text{position:relative;z-index:1;text-align:center;padding:0 22px 12px;line-height:1.25;color:var(--ink)}
+.love-heart-text span{display:block;font-size:clamp(13px,3.4vw,14.5px);font-weight:700}
+.love-heart-text strong{display:block;font-size:clamp(18px,4.8vw,21px);color:var(--rose);margin:2px 0}
 @keyframes heartPulse{
   0%,100%{transform:rotate(-4deg) scale(1)}
   50%{transform:rotate(-2deg) scale(1.035)}
 }
 
-/* Khung đám mây bông tròn cả 4 cạnh */
+/* Khung đám mây bông tròn cả 4 cạnh (dùng chung cho trang 1 và trang 2) */
 .cloud{
   position:relative;
-  margin:54px 20px 64px;
+  margin:54px 20px 60px;
   filter:drop-shadow(0 10px 22px rgba(150,170,210,.36)) drop-shadow(0 0 2px rgba(170,190,220,.25));
   transform:translateZ(0);
 }
-.cloud-puffs{
-  position:absolute;
-  inset:0;
-  pointer-events:none;
-  z-index:0;
-}
-.cloud-puffs span{
-  position:absolute;
-  background:#fff;
-  border-radius:50%;
-}
+.cloud-puffs{position:absolute;inset:0;pointer-events:none;z-index:0}
+.cloud-puffs span{position:absolute;background:#fff;border-radius:50%}
 /* 4 múi trên */
 .cloud-puffs span:nth-child(1){left:-2%;width:34%;aspect-ratio:1;top:clamp(-46px,-8vw,-28px)}
 .cloud-puffs span:nth-child(2){left:21%;width:36%;aspect-ratio:1;top:clamp(-62px,-11vw,-42px)}
@@ -121,65 +99,130 @@ main{max-width:720px;margin:0 auto;padding:20px 14px 40px;display:grid;gap:18px}
 .cloud-puffs span:nth-child(13){right:clamp(-32px,-7vw,-22px);top:36%;width:clamp(104px,29vw,146px);aspect-ratio:1}
 .cloud-puffs span:nth-child(14){right:clamp(-28px,-6vw,-18px);bottom:8%;width:clamp(94px,27vw,134px);aspect-ratio:1}
 
-.cloud-body{
-  position:relative;
-  z-index:1;
-  background:#fff;
-  border-radius:46px;
-  padding:24px 24px 22px;
-}
+.cloud-body{position:relative;z-index:1;background:#fff;border-radius:46px;padding:24px 24px 22px}
 .cloud h1{margin:0 0 .45em;font-weight:700;font-size:clamp(25px,6.8vw,30px)}
 .cloud p{margin:0 0 .85em;font-size:clamp(18px,4.8vw,21px);line-height:1.58}
 .cloud p:last-child{margin:0;text-align:right;font-size:clamp(20px,5.2vw,23px)}
 
-/* Khu vực 2 ảnh */
-.photos{
-  display:flex;
-  justify-content:space-between;
-  align-items:flex-end;
-  gap:12px;
-  padding:0 6px;
-}
-.photo-box{
-  position:relative;
-  display:flex;
-  align-items:flex-end;
-  flex:0 0 auto;
-}
-.photos img{
-  height:clamp(150px,42vw,200px);
-  width:auto;
-  object-fit:contain;
-  display:block;
-  filter:drop-shadow(0 6px 10px rgba(120,100,160,.35));
-}
+/* Khu vực 2 ảnh trang 1 */
+.photos{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding:0 6px}
+.photo-box{position:relative;display:flex;align-items:flex-end;flex:0 0 auto}
+.photos img{height:clamp(150px,42vw,200px);width:auto;object-fit:contain;display:block;filter:drop-shadow(0 6px 10px rgba(120,100,160,.35))}
 
 /* Đuôi bong bóng nối từ đám mây xuống đầu bạn nam */
-.bubble-tail{
-  position:absolute;
-  bottom:100%;
-  left:0;
-  width:100%;
-  height:66px;
-  pointer-events:none;
-}
-.bubble-tail span{
-  position:absolute;
-  background:#fff;
-  border-radius:50%;
-  box-shadow:0 6px 16px rgba(150,170,210,.38);
-}
+.bubble-tail{position:absolute;bottom:100%;left:0;width:100%;height:66px;pointer-events:none}
+.bubble-tail span{position:absolute;background:#fff;border-radius:50%;box-shadow:0 6px 16px rgba(150,170,210,.38)}
 .bubble-tail span:nth-child(1){width:24px;height:24px;bottom:40px;left:64%}
 .bubble-tail span:nth-child(2){width:16px;height:16px;bottom:20px;left:53%}
 .bubble-tail span:nth-child(3){width:10px;height:10px;bottom:5px;left:45%}
 
-@media (prefers-reduced-motion:reduce){.bars i,.love-heart{animation:none!important}#hearts{display:none}}
+/* Nút bấm dưới cùng trang 1 */
+.forgive-wrap{display:flex;justify-content:center;margin-top:16px}
+.forgive-btn{
+  font-family:'Times New Roman',Times,serif;
+  font-size:clamp(18px,4.8vw,21px);
+  font-weight:700;
+  color:#fff;
+  background:linear-gradient(135deg,#ff7aa2 0%,#e05284 100%);
+  border:3px solid rgba(255,255,255,.92);
+  border-radius:999px;
+  padding:14px 28px;
+  cursor:pointer;
+  box-shadow:0 10px 26px rgba(214,75,122,.38);
+  transition:transform .2s ease,box-shadow .2s ease;
+  animation:btnBounce 2.6s ease-in-out infinite;
+}
+.forgive-btn:hover{transform:scale(1.04);box-shadow:0 12px 30px rgba(214,75,122,.5)}
+.forgive-btn:active{transform:scale(.97)}
+@keyframes btnBounce{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-4px)}
+}
+
+/* Trang 2: Khung ảnh 2.png */
+.frame-card{
+  justify-self:center;
+  position:relative;
+  background:rgba(255,255,255,.94);
+  padding:14px 14px 20px;
+  border-radius:24px;
+  border:3px solid #f6cfdd;
+  box-shadow:0 14px 34px rgba(165,125,165,.32);
+  max-width:min(360px,88vw);
+  width:100%;
+  margin-top:6px;
+}
+.frame-card::before{
+  content:"💗";
+  position:absolute;
+  top:-16px;
+  left:50%;
+  transform:translateX(-50%);
+  background:#fff;
+  border:2px solid #f6cfdd;
+  border-radius:50%;
+  width:34px;
+  height:34px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:16px;
+  box-shadow:0 4px 10px rgba(180,130,160,.25);
+}
+.frame-card img{
+  width:100%;
+  max-height:360px;
+  object-fit:contain;
+  border-radius:14px;
+  display:block;
+  background:#fff7fa;
+}
+
+/* Trang 2: Chữ "kiss" + ảnh 3.png bên cạnh trong đám mây */
+.kiss-cloud{margin:48px 20px 44px}
+.kiss-row{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:16px;
+  padding:6px 4px;
+}
+.kiss-word{
+  font-size:clamp(36px,10vw,52px);
+  font-weight:700;
+  color:var(--rose);
+  letter-spacing:1.5px;
+  text-shadow:0 3px 10px rgba(214,75,122,.22);
+}
+.kiss-side-img{
+  height:clamp(84px,24vw,128px);
+  width:auto;
+  max-width:46%;
+  object-fit:contain;
+  display:block;
+  filter:drop-shadow(0 6px 10px rgba(120,100,160,.3));
+}
+
+.back-btn{
+  justify-self:center;
+  font-family:'Times New Roman',Times,serif;
+  font-size:15px;
+  color:var(--ink);
+  background:rgba(255,255,255,.78);
+  border:1.5px solid #f2b8ce;
+  border-radius:999px;
+  padding:8px 18px;
+  cursor:pointer;
+  backdrop-filter:blur(6px);
+}
+
+@media (prefers-reduced-motion:reduce){.bars i,.love-heart,.forgive-btn{animation:none!important}#hearts{display:none}}
 </style>
 </head>
 <body>
 
 <video class="bg-video" id="bgVideo" autoplay muted loop playsinline preload="auto">
-  <source src="bg.mp4" type="video/mp4">
+  <source id="bgSource" src="bg.mp4" type="video/mp4">
 </video>
 
 <div id="hearts" aria-hidden="true"></div>
@@ -187,66 +230,107 @@ main{max-width:720px;margin:0 auto;padding:20px 14px 40px;display:grid;gap:18px}
 <main>
   <div class="player" id="player">
     <button id="play" aria-label="Phát nhạc">▶</button>
-    <b>Ai Ngoài Anh</b>
+    <b id="trackTitle">Ai Ngoài Anh</b>
     <div class="bars" aria-hidden="true"><i></i><i></i><i></i></div>
   </div>
   <audio id="audio" autoplay loop preload="auto" src="Ai Ngoài Anh.mp3"></audio>
 
-  <div class="love-heart" aria-label="Kỉ niệm 156 ngày quen nhau">
-    <svg viewBox="0 0 200 182" aria-hidden="true">
-      <defs>
-        <linearGradient id="heartFill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.96"/>
-          <stop offset="100%" stop-color="#ffeaf1" stop-opacity="0.96"/>
-        </linearGradient>
-      </defs>
-      <path d="M100 170 C100 170 14 116 14 58 C14 28 38 10 64 10 C82 10 95 20 100 32 C105 20 118 10 136 10 C162 10 186 28 186 58 C186 116 100 170 100 170 Z"
-            fill="url(#heartFill)" stroke="#f2a2c0" stroke-width="4" stroke-linejoin="round"/>
-      <path d="M100 170 C100 170 14 116 14 58 C14 28 38 10 64 10 C82 10 95 20 100 32 C105 20 118 10 136 10 C162 10 186 28 186 58 C186 116 100 170 100 170 Z"
-            transform="translate(100 90) scale(0.87) translate(-100 -90)"
-            fill="none" stroke="#f6c4d7" stroke-width="2" stroke-dasharray="4 3"/>
-    </svg>
-    <div class="love-heart-text">
-      <span>Kỉ niệm</span>
-      <strong>156 ngày</strong>
-      <span>quen nhau</span>
+  <!-- TRANG 1 -->
+  <div class="view" id="page1">
+    <div class="love-heart" aria-label="Kỉ niệm 156 ngày quen nhau">
+      <svg viewBox="0 0 200 182" aria-hidden="true">
+        <defs>
+          <linearGradient id="heartFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.96"/>
+            <stop offset="100%" stop-color="#ffeaf1" stop-opacity="0.96"/>
+          </linearGradient>
+        </defs>
+        <path d="M100 170 C100 170 14 116 14 58 C14 28 38 10 64 10 C82 10 95 20 100 32 C105 20 118 10 136 10 C162 10 186 28 186 58 C186 116 100 170 100 170 Z"
+              fill="url(#heartFill)" stroke="#f2a2c0" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M100 170 C100 170 14 116 14 58 C14 28 38 10 64 10 C82 10 95 20 100 32 C105 20 118 10 136 10 C162 10 186 28 186 58 C186 116 100 170 100 170 Z"
+              transform="translate(100 90) scale(0.87) translate(-100 -90)"
+              fill="none" stroke="#f6c4d7" stroke-width="2" stroke-dasharray="4 3"/>
+      </svg>
+      <div class="love-heart-text">
+        <span>Kỉ niệm</span>
+        <strong>156 ngày</strong>
+        <span>quen nhau</span>
+      </div>
+    </div>
+
+    <section class="cloud" aria-label="Lời xin lỗi">
+      <div class="cloud-puffs" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span>
+        <span></span><span></span><span></span>
+      </div>
+      <div class="cloud-body">
+        <h1>Gửi An 💗</h1>
+        <p>Anh xin lỗi An, đáng nhẽ anh nên kiên nhẫn lắng nghe em. Vậy mà anh chỉ vì một người ngoài và sự bướng bỉnh của anh đã làm em yêu của anh buồn. Mong An có thể bỏ qua cho lỗi lầm của anh, anh hứa lần sau sẽ không nói kiểu như vậy nữa và sẽ luôn lắng nghe em góp ý.</p>
+        <p>Không biết em sẽ xem lúc nào, nên chúc em buổi sáng vui vẻ và chúc em buổi đêm ngủ ngon.</p>
+        <p>Yêu em 💗</p>
+      </div>
+    </section>
+
+    <div class="photos" id="photos">
+      <div class="photo-box">
+        <div class="bubble-tail" id="bubbleTail" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <img id="boyImg" src="tui.png" alt="Ảnh của anh">
+      </div>
+      <div class="photo-box">
+        <img id="girlImg" src="an.png" alt="Ảnh của An">
+      </div>
+    </div>
+
+    <div class="forgive-wrap">
+      <button class="forgive-btn" id="forgiveBtn" type="button">vâng ạ bé tha lũi cho anh nhoa</button>
     </div>
   </div>
 
-  <section class="cloud" aria-label="Lời xin lỗi">
-    <div class="cloud-puffs" aria-hidden="true">
-      <span></span><span></span><span></span><span></span>
-      <span></span><span></span><span></span><span></span>
-      <span></span><span></span><span></span>
-      <span></span><span></span><span></span>
+  <!-- TRANG 2 -->
+  <div class="view hidden" id="page2">
+    <div class="frame-card">
+      <img src="2.png" alt="Ảnh kỉ niệm">
     </div>
-    <div class="cloud-body">
-      <h1>Gửi An 💗</h1>
-      <p>Anh xin lỗi An, đáng nhẽ anh nên kiên nhẫn lắng nghe em. Vậy mà anh chỉ vì một người ngoài và sự bướng bỉnh của anh đã làm em yêu của anh buồn. Mong An có thể bỏ qua cho lỗi lầm của anh, anh hứa lần sau sẽ không nói kiểu như vậy nữa và sẽ luôn lắng nghe em góp ý.</p>
-      <p>Không biết em sẽ xem lúc nào, nên chúc em buổi sáng vui vẻ và chúc em buổi đêm ngủ ngon.</p>
-      <p>Yêu em 💗</p>
-    </div>
-  </section>
 
-  <div class="photos" id="photos">
-    <div class="photo-box">
-      <div class="bubble-tail" id="bubbleTail" aria-hidden="true">
+    <section class="cloud kiss-cloud" aria-label="Kiss">
+      <div class="cloud-puffs" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span>
         <span></span><span></span><span></span>
       </div>
-      <img id="boyImg" src="tui.png" alt="Ảnh của anh">
-    </div>
-    <div class="photo-box">
-      <img id="girlImg" src="an.png" alt="Ảnh của An">
-    </div>
+      <div class="cloud-body">
+        <div class="kiss-row">
+          <span class="kiss-word">kiss</span>
+          <img class="kiss-side-img" src="3.png" alt="Ảnh cạnh chữ kiss">
+        </div>
+      </div>
+    </section>
+
+    <button class="back-btn" id="backBtn" type="button">← Quay lại lời nhắn</button>
   </div>
 </main>
 
 <script>
 const bgVideo=document.getElementById('bgVideo');
+const bgSource=document.getElementById('bgSource');
 function ensureBgVideo(){if(bgVideo&&bgVideo.paused)bgVideo.play().catch(()=>{})}
+function switchBgVideo(file){
+  if(bgSource.getAttribute('src')===file)return;
+  bgSource.setAttribute('src',file);
+  bgVideo.load();
+  bgVideo.play().catch(()=>{});
+}
 
-/* tự động phát nhạc khi vào web & bật ngay ở cú chạm đầu tiên */
-const audio=document.getElementById('audio'),btn=document.getElementById('play'),box=document.getElementById('player');
+/* Phát nhạc */
+const audio=document.getElementById('audio');
+const btn=document.getElementById('play');
+const box=document.getElementById('player');
+const trackTitle=document.getElementById('trackTitle');
 let userPaused=false;
 
 function sync(){
@@ -287,7 +371,39 @@ window.addEventListener('DOMContentLoaded',tryAutoPlay);
 window.addEventListener('load',tryAutoPlay);
 tryAutoPlay();
 
-/* trái tim bay */
+/* Chuyển trang 1 <-> trang 2 */
+const page1=document.getElementById('page1');
+const page2=document.getElementById('page2');
+const forgiveBtn=document.getElementById('forgiveBtn');
+const backBtn=document.getElementById('backBtn');
+
+function switchTrack(file,title){
+  userPaused=false;
+  trackTitle.textContent=title;
+  audio.pause();
+  audio.src=file;
+  audio.load();
+  audio.play().then(removeUnlockEvents).catch(()=>{});
+}
+
+forgiveBtn.addEventListener('click',()=>{
+  page1.classList.add('hidden');
+  page2.classList.remove('hidden');
+  window.scrollTo({top:0,behavior:'smooth'});
+  switchBgVideo('bg2.mp4');
+  switchTrack('Hôn Vào Đây Đi.mp3','Hôn Vào Đây Đi');
+});
+
+backBtn.addEventListener('click',()=>{
+  page2.classList.add('hidden');
+  page1.classList.remove('hidden');
+  window.scrollTo({top:0,behavior:'smooth'});
+  switchBgVideo('bg.mp4');
+  switchTrack('Ai Ngoài Anh.mp3','Ai Ngoài Anh');
+  setTimeout(balancePhotos,50);
+});
+
+/* Trái tim bay */
 const wrap=document.getElementById('hearts');
 const shapes=['💗','💖','💕','🤍'];
 for(let i=0;i<18;i++){
@@ -302,7 +418,7 @@ for(let i=0;i<18;i++){
   wrap.appendChild(s);
 }
 
-/* tự đo vùng có hình (bỏ viền trong suốt) để cân chiều cao 2 ảnh bằng nhau */
+/* Cân bằng chiều cao 2 ảnh ở trang 1 */
 const boyImg=document.getElementById('boyImg');
 const girlImg=document.getElementById('girlImg');
 const photosEl=document.getElementById('photos');
