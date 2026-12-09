@@ -4,21 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gửi An</title>
-<link href="https://fonts.googleapis.com/css2?family=Itim&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#4a4458;--pink:#f6cfdd;--blue:#cfe7f7;--green:#dcefcf;--card:rgba(255,255,255,.82)}
+:root{--ink:#4a4458;--pink:#f6cfdd;--card:rgba(255,255,255,.82)}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%}
-body{font-family:'Itim','Segoe UI',sans-serif;color:var(--ink);background:#fff;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+body{font-family:'Times New Roman',Times,serif;color:var(--ink);background:#fff;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
 svg.bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
 main{max-width:720px;margin:0 auto;padding:20px 16px 40px;display:grid;gap:22px}
 
 .player{justify-self:start;display:flex;align-items:center;gap:12px;background:var(--card);border-radius:999px;padding:8px 18px 8px 8px;box-shadow:0 6px 24px rgba(160,140,190,.25);backdrop-filter:blur(8px)}
 .player button{width:44px;height:44px;border-radius:50%;border:0;background:var(--pink);color:var(--ink);font-size:18px;cursor:pointer}
-.player button:focus-visible,.pick:focus-within{outline:3px solid #8fb9e6;outline-offset:2px}
-.player b{font-weight:400;font-size:15px;display:block}
-.player small{font-size:12px;opacity:.7}
-.player label{font-size:12px;text-decoration:underline;cursor:pointer;opacity:.75}
+.player button:focus-visible{outline:3px solid #8fb9e6;outline-offset:2px}
+.player b{font-weight:700;font-size:15px;display:block}
+.player small{font-size:13px;opacity:.7}
+.player label{font-size:13px;text-decoration:underline;cursor:pointer;opacity:.75}
 .player input{display:none}
 .bars{display:flex;gap:3px;align-items:flex-end;height:18px}
 .bars i{width:3px;height:6px;background:#e8a6c0;border-radius:2px}
@@ -31,16 +30,12 @@ main{max-width:720px;margin:0 auto;padding:20px 16px 40px;display:grid;gap:22px}
 .cloud::before{width:130px;height:130px;top:-48px;left:12%}
 .cloud::after{width:170px;height:170px;top:-70px;right:14%}
 .cloud i{width:90px;height:90px;top:-30px;left:46%}
-.cloud p{position:relative;z-index:1;margin:0 0 .9em;font-size:19px;line-height:1.65}
-.cloud p:last-child{margin:0;text-align:right;font-size:21px}
-.cloud h1{position:relative;z-index:1;margin:0 0 .5em;font-weight:400;font-size:28px}
+.cloud p{position:relative;z-index:1;margin:0 0 .9em;font-size:21px;line-height:1.6}
+.cloud p:last-child{margin:0;text-align:right;font-size:23px}
+.cloud h1{position:relative;z-index:1;margin:0 0 .5em;font-weight:700;font-size:30px}
 
 .photos{display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
-.pick{position:relative;width:min(44vw,210px);aspect-ratio:3/4;border-radius:22px;background:var(--card);border:2px dashed #c9b8e0;display:grid;place-items:center;text-align:center;font-size:14px;padding:10px;cursor:pointer;overflow:hidden}
-.pick:nth-child(2){border-color:#f0b5cb}
-.pick input{position:absolute;inset:0;opacity:0;cursor:pointer}
-.pick img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.hint{font-size:12px;opacity:.65;text-align:center;margin:0}
+.photos img{width:min(44vw,210px);aspect-ratio:3/4;object-fit:cover;border-radius:22px;border:4px solid #fff;box-shadow:0 8px 28px rgba(160,140,190,.35);background:var(--card)}
 @media (prefers-reduced-motion:reduce){.bars i{animation:none!important}}
 </style>
 </head>
@@ -68,10 +63,10 @@ main{max-width:720px;margin:0 auto;padding:20px 16px 40px;display:grid;gap:22px}
 <main>
   <div class="player" id="player">
     <button id="play" aria-label="Phát nhạc">▶</button>
-    <div><b>Hẹn em dưới pháo hoa </b><small>bấm để nghe nhạc</small> <label>chọn file nhạc<input type="file" id="file" accept="audio/*"></label></div>
+    <div><b>Hẹn em dưới pháo hoa</b><small>bấm để nghe nhạc</small> <label>chọn file khác<input type="file" id="file" accept="audio/*"></label></div>
     <div class="bars" aria-hidden="true"><i></i><i></i><i></i></div>
   </div>
-  <audio id="audio" loop preload="auto" src="hen-em-duoi-phao-hoa .mp3"></audio>
+  <audio id="audio" loop preload="auto" src="Hẹn em dưới pháo hoa .mp3"></audio>
 
   <section class="cloud" aria-label="Lời xin lỗi">
     <i></i>
@@ -82,19 +77,17 @@ main{max-width:720px;margin:0 auto;padding:20px 16px 40px;display:grid;gap:22px}
   </section>
 
   <div class="photos">
-    <label class="pick">Chạm để thêm ảnh của anh<input type="file" accept="image/*"></label>
-    <label class="pick">Chạm để thêm ảnh của em<input type="file" accept="image/*"></label>
+    <img src="tui.png" alt="Ảnh của anh">
+    <img src="an.png" alt="Ảnh của An">
   </div>
-  <p class="hint">Ảnh chỉ hiện trên máy đang mở, không được lưu lại.</p>
 </main>
 
 <script>
 const audio=document.getElementById('audio'),btn=document.getElementById('play'),box=document.getElementById('player');
 function sync(){const p=!audio.paused;box.classList.toggle('playing',p);btn.textContent=p?'❚❚':'▶';btn.setAttribute('aria-label',p?'Tạm dừng':'Phát nhạc')}
-btn.onclick=()=>{audio.paused?audio.play().catch(()=>alert('Chưa tìm thấy file nhạc. Hãy bấm "chọn file nhạc" để chọn Hẹn em dưới pháo hoa.mp3')):audio.pause()};
+btn.onclick=()=>{audio.paused?audio.play().catch(()=>alert('Chưa tải được file nhạc. Hãy bấm "chọn file khác" để chọn bài hát.')):audio.pause()};
 audio.onplay=audio.onpause=sync;
 document.getElementById('file').onchange=e=>{const f=e.target.files[0];if(!f)return;audio.src=URL.createObjectURL(f);audio.play().catch(()=>{})};
-document.querySelectorAll('.pick input').forEach(i=>i.onchange=()=>{const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{let im=i.parentNode.querySelector('img');if(!im){im=document.createElement('img');im.alt='';i.parentNode.appendChild(im)}im.src=r.result};r.readAsDataURL(f)});
 </script>
 </body>
 </html>
