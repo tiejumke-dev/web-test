@@ -24,7 +24,6 @@
       color: #4a2c36;
     }
 
-    /* Nút bật/tắt nhạc góc trên bên phải */
     .music-btn {
       position: fixed;
       top: 18px;
@@ -207,7 +206,7 @@
 <body>
 
   <!-- Trình phát nhạc nền -->
-  <audio id="bgMusic" src="nhac.mp3" loop preload="auto"></audio>
+  <audio id="bgMusic" src="Hẹn em dưới pháo hoa.mp3" loop preload="auto"></audio>
   <button class="music-btn" id="musicBtn" title="Bật / Tắt nhạc">🔇</button>
 
   <!-- Màn hình 1: Lời xin lỗi kèm ảnh -->
@@ -274,7 +273,6 @@
       musicBtn.classList.remove('playing');
     }
 
-    // Nút bật/tắt nhạc thủ công
     musicBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       userInteracted = true;
@@ -285,7 +283,6 @@
       }
     });
 
-    // Tự động phát nhạc ngay lần chạm/bấm đầu tiên vào trang
     function handleFirstInteraction() {
       if (!userInteracted && !isPlaying) {
         userInteracted = true;
