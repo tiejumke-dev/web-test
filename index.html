@@ -19,48 +19,79 @@
       justify-content: center;
       align-items: center;
       background: linear-gradient(135deg, #ffe6eb 0%, #ffd1dc 50%, #ffeef2 100%);
-      overflow: hidden;
+      overflow-x: hidden;
       padding: 20px;
       color: #4a2c36;
     }
 
     .card {
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(10px);
       border-radius: 24px;
-      padding: 36px 28px;
-      max-width: 440px;
+      padding: 32px 24px;
+      max-width: 430px;
       width: 100%;
       text-align: center;
       box-shadow: 0 15px 35px rgba(233, 84, 128, 0.18);
       border: 2px solid #fff;
       position: relative;
       z-index: 10;
-      transition: all 0.4s ease;
     }
 
-    .emoji-header {
-      font-size: 64px;
-      margin-bottom: 12px;
-      animation: bounce 2s infinite;
+    /* Khung ảnh Polaroid */
+    .polaroid {
+      position: relative;
+      background: #fff;
+      padding: 10px 10px 14px 10px;
+      border-radius: 8px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+      width: 220px;
+      margin: 6px auto 22px auto;
+      transform: rotate(-2deg);
+      transition: transform 0.3s ease;
     }
 
-    @keyframes bounce {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-10px); }
+    .polaroid:hover {
+      transform: rotate(0deg) scale(1.03);
+    }
+
+    .tape {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 72px;
+      height: 20px;
+      background: rgba(255, 133, 162, 0.55);
+      border-radius: 3px;
+    }
+
+    .polaroid img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      border-radius: 4px;
+      display: block;
+    }
+
+    .polaroid-caption {
+      margin-top: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #d6336c;
     }
 
     h1 {
-      font-size: 24px;
+      font-size: 23px;
       color: #d6336c;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       font-weight: 700;
     }
 
     p {
-      font-size: 16px;
+      font-size: 15.5px;
       line-height: 1.65;
-      margin-bottom: 24px;
+      margin-bottom: 22px;
       color: #5c3a44;
     }
 
@@ -75,18 +106,18 @@
       align-items: center;
       gap: 14px;
       flex-wrap: wrap;
-      min-height: 54px;
+      min-height: 52px;
     }
 
     button {
       font-family: 'Quicksand', sans-serif;
-      font-size: 16px;
+      font-size: 15.5px;
       font-weight: 700;
-      padding: 12px 24px;
+      padding: 12px 22px;
       border: none;
       border-radius: 50px;
       cursor: pointer;
-      transition: transform 0.2s ease, background-color 0.2s ease, font-size 0.2s ease;
+      transition: transform 0.2s ease, background-color 0.2s ease;
     }
 
     #yesBtn {
@@ -113,7 +144,7 @@
       background: #fff0f4;
       border-radius: 16px;
       padding: 16px;
-      margin-top: 16px;
+      margin-top: 14px;
       text-align: left;
       font-size: 15px;
       border: 1px dashed #ff85a2;
@@ -134,22 +165,21 @@
     }
 
     @keyframes floatUp {
-      0% {
-        transform: translateY(0) rotate(0deg);
-        opacity: 1;
-      }
-      100% {
-        transform: translateY(-110vh) rotate(360deg);
-        opacity: 0;
-      }
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
     }
   </style>
 </head>
 <body>
 
-  <!-- Màn hình 1: Lời xin lỗi -->
+  <!-- Màn hình 1: Lời xin lỗi kèm ảnh -->
   <div class="card" id="apologyCard">
-    <div class="emoji-header" id="moodEmoji">🥺</div>
+    <div class="polaroid">
+      <div class="tape"></div>
+      <img src="anh.jpg" alt="Ảnh kỷ niệm">
+      <div class="polaroid-caption" id="photoCaption">Thương em nhất... 🥺</div>
+    </div>
+
     <h1>Anh biết lỗi rồi mà...</h1>
     <p>
       Hôm nay anh làm <span class="highlight">em</span> buồn và giận rồi. 
@@ -164,7 +194,7 @@
 
   <!-- Màn hình 2: Khi bấm đồng ý tha lỗi -->
   <div class="card hidden" id="forgivenCard">
-    <div class="emoji-header">🥰</div>
+    <div style="font-size: 56px; margin-bottom: 10px;">🥰</div>
     <h1>Cảm ơn bé đã tha lỗi!</h1>
     <p>
       Thương em nhất trên đời! Anh xin tự kiểm điểm và thực hiện nghiêm túc các điều khoản sau:
@@ -184,7 +214,7 @@
     const noBtn = document.getElementById('noBtn');
     const apologyCard = document.getElementById('apologyCard');
     const forgivenCard = document.getElementById('forgivenCard');
-    const moodEmoji = document.getElementById('moodEmoji');
+    const photoCaption = document.getElementById('photoCaption');
 
     const noTexts = [
       "Thật sự không tha à? 😢",
@@ -201,16 +231,13 @@
     function dodgeButton(e) {
       if (e) e.preventDefault();
 
-      // Đổi biểu cảm và chữ trên nút
-      moodEmoji.textContent = "😭";
+      photoCaption.textContent = "Đừng giận anh nữa mà 😭";
       noBtn.textContent = noTexts[attempt % noTexts.length];
       attempt++;
 
-      // Phóng to nút đồng ý
       yesScale += 0.12;
       yesBtn.style.transform = `scale(${Math.min(yesScale, 1.8)})`;
 
-      // Di chuyển nút "Không" sang vị trí ngẫu nhiên trong màn hình
       noBtn.style.position = 'fixed';
       const maxX = window.innerWidth - noBtn.offsetWidth - 20;
       const maxY = window.innerHeight - noBtn.offsetHeight - 20;
@@ -221,12 +248,10 @@
       noBtn.style.top = randomY + 'px';
     }
 
-    // Hỗ trợ cả chuột trên máy tính và chạm trên điện thoại
     noBtn.addEventListener('mouseover', dodgeButton);
     noBtn.addEventListener('touchstart', dodgeButton);
     noBtn.addEventListener('click', dodgeButton);
 
-    // Khi bấm tha lỗi
     yesBtn.addEventListener('click', () => {
       apologyCard.classList.add('hidden');
       noBtn.classList.add('hidden');
