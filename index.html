@@ -9,16 +9,21 @@
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%}
 body{font-family:'Times New Roman',Times,serif;color:var(--ink);background:#fff;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
-svg.bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+svg.bg{position:fixed;inset:0;width:100%;height:100%;z-index:-2}
+#hearts{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
+.fh{position:absolute;bottom:-60px;opacity:0;animation:float linear infinite;will-change:transform,opacity}
+@keyframes float{
+  0%{transform:translate(0,0) rotate(-12deg) scale(.8);opacity:0}
+  12%{opacity:.85}
+  50%{transform:translate(var(--sway),-55vh) rotate(12deg) scale(1)}
+  100%{transform:translate(calc(var(--sway) * -1),-115vh) rotate(-8deg) scale(1.1);opacity:0}
+}
 main{max-width:720px;margin:0 auto;padding:20px 16px 40px;display:grid;gap:22px}
 
 .player{justify-self:start;display:flex;align-items:center;gap:12px;background:var(--card);border-radius:999px;padding:8px 18px 8px 8px;box-shadow:0 6px 24px rgba(160,140,190,.25);backdrop-filter:blur(8px)}
 .player button{width:44px;height:44px;border-radius:50%;border:0;background:var(--pink);color:var(--ink);font-size:18px;cursor:pointer}
 .player button:focus-visible{outline:3px solid #8fb9e6;outline-offset:2px}
-.player b{font-weight:700;font-size:15px;display:block}
-.player small{font-size:13px;opacity:.7}
-.player label{font-size:13px;text-decoration:underline;cursor:pointer;opacity:.75}
-.player input{display:none}
+.player b{font-weight:700;font-size:16px}
 .bars{display:flex;gap:3px;align-items:flex-end;height:18px}
 .bars i{width:3px;height:6px;background:#e8a6c0;border-radius:2px}
 .playing .bars i{animation:eq .8s ease-in-out infinite alternate}
@@ -34,9 +39,9 @@ main{max-width:720px;margin:0 auto;padding:20px 16px 40px;display:grid;gap:22px}
 .cloud p:last-child{margin:0;text-align:right;font-size:23px}
 .cloud h1{position:relative;z-index:1;margin:0 0 .5em;font-weight:700;font-size:30px}
 
-.photos{display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
-.photos img{width:min(44vw,210px);aspect-ratio:3/4;object-fit:cover;border-radius:22px;border:4px solid #fff;box-shadow:0 8px 28px rgba(160,140,190,.35);background:var(--card)}
-@media (prefers-reduced-motion:reduce){.bars i{animation:none!important}}
+.photos{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding:0 10px}
+.photos img{width:min(28vw,120px);aspect-ratio:3/4;object-fit:cover;border-radius:16px;border:3px solid #fff;box-shadow:0 6px 20px rgba(160,140,190,.35);background:var(--card)}
+@media (prefers-reduced-motion:reduce){.bars i{animation:none!important}#hearts{display:none}}
 </style>
 </head>
 <body>
@@ -60,10 +65,12 @@ main{max-width:720px;margin:0 auto;padding:20px 16px 40px;display:grid;gap:22px}
   <g fill="#fff"><path d="M78 118l1.4 3.4 3.4 1.4-3.4 1.4-1.4 3.4-1.4-3.4-3.4-1.4 3.4-1.4z"/><path d="M70 170l1.8 4.4 4.4 1.8-4.4 1.8-1.8 4.4-1.8-4.4-4.4-1.8 4.4-1.8z"/></g>
 </svg>
 
+<div id="hearts" aria-hidden="true"></div>
+
 <main>
   <div class="player" id="player">
     <button id="play" aria-label="Phát nhạc">▶</button>
-    <div><b>Hẹn em dưới pháo hoa</b><small>bấm để nghe nhạc</small> <label>chọn file khác<input type="file" id="file" accept="audio/*"></label></div>
+    <b>Hẹn em dưới pháo hoa</b>
     <div class="bars" aria-hidden="true"><i></i><i></i><i></i></div>
   </div>
   <audio id="audio" loop preload="auto" src="Hẹn em dưới pháo hoa .mp3"></audio>
@@ -83,11 +90,27 @@ main{max-width:720px;margin:0 auto;padding:20px 16px 40px;display:grid;gap:22px}
 </main>
 
 <script>
+/* nhạc */
 const audio=document.getElementById('audio'),btn=document.getElementById('play'),box=document.getElementById('player');
 function sync(){const p=!audio.paused;box.classList.toggle('playing',p);btn.textContent=p?'❚❚':'▶';btn.setAttribute('aria-label',p?'Tạm dừng':'Phát nhạc')}
-btn.onclick=()=>{audio.paused?audio.play().catch(()=>alert('Chưa tải được file nhạc. Hãy bấm "chọn file khác" để chọn bài hát.')):audio.pause()};
+btn.onclick=()=>{audio.paused?audio.play().catch(()=>alert('Chưa tải được file nhạc.')):audio.pause()};
 audio.onplay=audio.onpause=sync;
-document.getElementById('file').onchange=e=>{const f=e.target.files[0];if(!f)return;audio.src=URL.createObjectURL(f);audio.play().catch(()=>{})};
+
+/* trái tim bay */
+const wrap=document.getElementById('hearts');
+const colors=['#f4a8c4','#f7c5d8','#bfdcf2','#c9e6b8','#ffffff'];
+const shapes=['💗','💖','💕','🤍'];
+for(let i=0;i<18;i++){
+  const s=document.createElement('span');
+  s.className='fh';
+  s.textContent=shapes[i%shapes.length];
+  s.style.left=(Math.random()*96)+'%';
+  s.style.fontSize=(14+Math.random()*22)+'px';
+  s.style.animationDuration=(9+Math.random()*10)+'s';
+  s.style.animationDelay=(-Math.random()*18)+'s';
+  s.style.setProperty('--sway',(Math.random()*60-30)+'px');
+  wrap.appendChild(s);
+}
 </script>
 </body>
 </html>
