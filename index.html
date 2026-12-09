@@ -24,6 +24,41 @@
       color: #4a2c36;
     }
 
+    /* Nút bật/tắt nhạc góc trên bên phải */
+    .music-btn {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.92);
+      border: 2px solid #ff85a2;
+      box-shadow: 0 4px 15px rgba(214, 51, 108, 0.25);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 20px;
+      cursor: pointer;
+      z-index: 100;
+      transition: transform 0.2s ease;
+    }
+
+    .music-btn:hover {
+      transform: scale(1.08);
+    }
+
+    .music-btn.playing {
+      animation: spin 4s linear infinite;
+      background: linear-gradient(135deg, #ff4d79, #d6336c);
+      color: #fff;
+      border-color: #fff;
+    }
+
+    @keyframes spin {
+      100% { transform: rotate(360deg); }
+    }
+
     .card {
       background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(10px);
@@ -108,7 +143,7 @@
       min-height: 52px;
     }
 
-    button {
+    button.action-btn {
       font-family: 'Quicksand', sans-serif;
       font-size: 15.5px;
       font-weight: 700;
@@ -171,6 +206,11 @@
 </head>
 <body>
 
+  <!-- Trình phát nhạc nền -->
+  <audio id="bgMusic" src="nhac.mp3" loop preload="auto"></audio>
+  <button class="music-btn" id="musicBtn" title="Bật / Tắt nhạc">🔇</button>
+
+  <!-- Màn hình 1: Lời xin lỗi kèm ảnh -->
   <div class="card" id="apologyCard">
     <div class="polaroid">
       <div class="tape"></div>
@@ -185,12 +225,142 @@
       Cho anh cơ hội sửa sai và bù đắp cho em nhé?
     </p>
     <div class="btn-group">
-      <button id="yesBtn">Em tha lỗi cho anh ❤️</button>
-      <button id="noBtn">Không tha đâu 😤</button>
+      <button class="action-btn" id="yesBtn">Em tha lỗi cho anh ❤️</button>
+      <button class="action-btn" id="noBtn">Không tha đâu 😤</button>
     </div>
   </div>
 
+  <!-- Màn hình 2: Khi bấm đồng ý tha lỗi -->
   <div class="card hidden" id="forgivenCard">
     <div style="font-size: 56px; margin-bottom: 10px;">🥰</div>
     <h1>Cảm ơn bé đã tha lỗi!</h1>
     <p>
+      Thương em nhất trên đời! Anh xin tự kiểm điểm và thực hiện nghiêm túc các điều khoản sau:
+    </p>
+    <ul class="promise-box">
+      <li>Không làm em buồn hay suy nghĩ linh tinh nữa.</li>
+      <li>Luôn lắng nghe và nhường nhịn em trong mọi tình huống.</li>
+      <li><strong>Đền bù ngay:</strong> Một chầu trà sữa / đồ ăn ngon bất cứ lúc nào em muốn!</li>
+    </ul>
+    <p style="margin-top: 18px; margin-bottom: 0; font-size: 14px; color: #888;">
+      Chụp màn hình gửi lại cho anh để nhận quà chuộc lỗi nhé 💌
+    </p>
+  </div>
+
+  <script>
+    const bgMusic = document.getElementById('bgMusic');
+    const musicBtn = document.getElementById('musicBtn');
+    const yesBtn = document.getElementById('yesBtn');
+    const noBtn = document.getElementById('noBtn');
+    const apologyCard = document.getElementById('apologyCard');
+    const forgivenCard = document.getElementById('forgivenCard');
+    const photoCaption = document.getElementById('photoCaption');
+
+    let isPlaying = false;
+    let userInteracted = false;
+
+    function playMusic() {
+      bgMusic.play().then(() => {
+        isPlaying = true;
+        musicBtn.textContent = '🎵';
+        musicBtn.classList.add('playing');
+      }).catch(() => {});
+    }
+
+    function pauseMusic() {
+      bgMusic.pause();
+      isPlaying = false;
+      musicBtn.textContent = '🔇';
+      musicBtn.classList.remove('playing');
+    }
+
+    // Nút bật/tắt nhạc thủ công
+    musicBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      userInteracted = true;
+      if (isPlaying) {
+        pauseMusic();
+      } else {
+        playMusic();
+      }
+    });
+
+    // Tự động phát nhạc ngay lần chạm/bấm đầu tiên vào trang
+    function handleFirstInteraction() {
+      if (!userInteracted && !isPlaying) {
+        userInteracted = true;
+        playMusic();
+      }
+    }
+    document.addEventListener('click', handleFirstInteraction);
+    document.addEventListener('touchstart', handleFirstInteraction);
+
+    const noTexts = [
+      "Thật sự không tha à? 😢",
+      "Đừng bấm nút này mà 🥺",
+      "Nút màu hồng bên kia cơ ❤️",
+      "Anh biết lỗi thật rồi mà 😭",
+      "Tha lỗi đi anh mua trà sữa 🧋",
+      "Hết nút bấm rồi đó 😜"
+    ];
+
+    let attempt = 0;
+    let yesScale = 1;
+
+    function dodgeButton(e) {
+      if (e) e.preventDefault();
+      handleFirstInteraction();
+
+      photoCaption.textContent = "Đừng giận anh nữa mà 😭";
+      noBtn.textContent = noTexts[attempt % noTexts.length];
+      attempt++;
+
+      yesScale += 0.12;
+      yesBtn.style.transform = `scale(${Math.min(yesScale, 1.8)})`;
+
+      noBtn.style.position = 'fixed';
+      const maxX = window.innerWidth - noBtn.offsetWidth - 20;
+      const maxY = window.innerHeight - noBtn.offsetHeight - 20;
+      const randomX = Math.max(20, Math.floor(Math.random() * maxX));
+      const randomY = Math.max(20, Math.floor(Math.random() * maxY));
+
+      noBtn.style.left = randomX + 'px';
+      noBtn.style.top = randomY + 'px';
+    }
+
+    noBtn.addEventListener('mouseover', dodgeButton);
+    noBtn.addEventListener('touchstart', dodgeButton);
+    noBtn.addEventListener('click', dodgeButton);
+
+    yesBtn.addEventListener('click', () => {
+      handleFirstInteraction();
+      apologyCard.classList.add('hidden');
+      noBtn.classList.add('hidden');
+      forgivenCard.classList.remove('hidden');
+      startHearts();
+    });
+
+    function createHeart() {
+      const heart = document.createElement('div');
+      heart.classList.add('heart');
+      const icons = ['❤️', '💖', '💕', '🌸', '✨'];
+      heart.textContent = icons[Math.floor(Math.random() * icons.length)];
+      heart.style.left = Math.random() * 100 + 'vw';
+      heart.style.animationDuration = (Math.random() * 2 + 3) + 's';
+      heart.style.fontSize = (Math.random() * 14 + 16) + 'px';
+      document.body.appendChild(heart);
+
+      setTimeout(() => {
+        heart.remove();
+      }, 5000);
+    }
+
+    function startHearts() {
+      for (let i = 0; i < 25; i++) {
+        setTimeout(createHeart, i * 100);
+      }
+      setInterval(createHeart, 350);
+    }
+  </script>
+</body>
+</html>
