@@ -30,7 +30,8 @@ main{max-width:720px;margin:0 auto;padding:20px 16px 40px;display:grid;gap:22px}
 .playing .bars i:nth-child(2){animation-delay:.2s}.playing .bars i:nth-child(3){animation-delay:.4s}
 @keyframes eq{to{height:18px}}
 
-.cloud{position:relative;margin:40px 10px 10px;background:#fff;border-radius:60px;padding:34px 30px 30px;box-shadow:0 10px 40px rgba(150,170,210,.35)}
+/* Đám mây lời nhắn (chừa khoảng trống phía dưới cho đuôi bong bóng) */
+.cloud{position:relative;margin:40px 10px 44px;background:#fff;border-radius:60px;padding:34px 30px 30px;box-shadow:0 10px 40px rgba(150,170,210,.35)}
 .cloud::before,.cloud::after,.cloud i{content:"";position:absolute;background:#fff;border-radius:50%}
 .cloud::before{width:130px;height:130px;top:-48px;left:12%}
 .cloud::after{width:170px;height:170px;top:-70px;right:14%}
@@ -39,8 +40,18 @@ main{max-width:720px;margin:0 auto;padding:20px 16px 40px;display:grid;gap:22px}
 .cloud p:last-child{margin:0;text-align:right;font-size:23px}
 .cloud h1{position:relative;z-index:1;margin:0 0 .5em;font-weight:700;font-size:30px}
 
-.photos{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding:0 10px}
-.photos img{width:min(34vw,160px);height:auto;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(120,100,160,.35))}
+/* Cân bằng chiều cao 2 ảnh và đứng đều chân */
+.photos{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding:0 10px}
+.photo-box{position:relative;display:flex;align-items:flex-end;max-width:48%}
+.photos img{height:clamp(155px,44vw,210px);width:auto;max-width:100%;object-fit:contain;display:block;filter:drop-shadow(0 6px 10px rgba(120,100,160,.35))}
+
+/* Đuôi bong bóng trò chuyện nối từ đám mây xuống đầu bạn nam */
+.bubble-tail{position:absolute;bottom:100%;left:0;width:100%;height:66px;pointer-events:none}
+.bubble-tail span{position:absolute;background:#fff;border-radius:50%;box-shadow:0 6px 16px rgba(150,170,210,.35)}
+.bubble-tail span:nth-child(1){width:26px;height:26px;bottom:36px;left:66%}
+.bubble-tail span:nth-child(2){width:17px;height:17px;bottom:16px;left:54%}
+.bubble-tail span:nth-child(3){width:10px;height:10px;bottom:3px;left:46%}
+
 @media (prefers-reduced-motion:reduce){.bars i{animation:none!important}#hearts{display:none}}
 </style>
 </head>
@@ -84,8 +95,15 @@ main{max-width:720px;margin:0 auto;padding:20px 16px 40px;display:grid;gap:22px}
   </section>
 
   <div class="photos">
-    <img src="tui.png" alt="Ảnh của anh">
-    <img src="an.png" alt="Ảnh của An">
+    <div class="photo-box">
+      <div class="bubble-tail" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </div>
+      <img src="tui.png" alt="Ảnh của anh">
+    </div>
+    <div class="photo-box">
+      <img src="an.png" alt="Ảnh của An">
+    </div>
   </div>
 </main>
 
@@ -98,7 +116,6 @@ audio.onplay=audio.onpause=sync;
 
 /* trái tim bay */
 const wrap=document.getElementById('hearts');
-const colors=['#f4a8c4','#f7c5d8','#bfdcf2','#c9e6b8','#ffffff'];
 const shapes=['💗','💖','💕','🤍'];
 for(let i=0;i<18;i++){
   const s=document.createElement('span');
