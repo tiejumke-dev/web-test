@@ -3,19 +3,258 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ngô Việt Tiến - Trang cá nhân</title>
+  <title>Gửi người anh thương ❤️</title>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
-    body { font-family: Arial, sans-serif; max-width: 720px; margin: 60px auto; padding: 0 20px; line-height: 1.6; color: #222; }
-    h1 { color: #0b57d0; margin-bottom: 8px; }
-    .card { background: #f8f9fa; padding: 20px; border-radius: 10px; margin-top: 20px; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Quicksand', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #ffe6eb 0%, #ffd1dc 50%, #ffeef2 100%);
+      overflow: hidden;
+      padding: 20px;
+      color: #4a2c36;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-radius: 24px;
+      padding: 36px 28px;
+      max-width: 440px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 15px 35px rgba(233, 84, 128, 0.18);
+      border: 2px solid #fff;
+      position: relative;
+      z-index: 10;
+      transition: all 0.4s ease;
+    }
+
+    .emoji-header {
+      font-size: 64px;
+      margin-bottom: 12px;
+      animation: bounce 2s infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    h1 {
+      font-size: 24px;
+      color: #d6336c;
+      margin-bottom: 14px;
+      font-weight: 700;
+    }
+
+    p {
+      font-size: 16px;
+      line-height: 1.65;
+      margin-bottom: 24px;
+      color: #5c3a44;
+    }
+
+    .highlight {
+      color: #d6336c;
+      font-weight: 700;
+    }
+
+    .btn-group {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      min-height: 54px;
+    }
+
+    button {
+      font-family: 'Quicksand', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      padding: 12px 24px;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: transform 0.2s ease, background-color 0.2s ease, font-size 0.2s ease;
+    }
+
+    #yesBtn {
+      background: linear-gradient(135deg, #ff4d79, #d6336c);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(214, 51, 108, 0.35);
+    }
+
+    #yesBtn:hover {
+      transform: scale(1.06);
+    }
+
+    #noBtn {
+      background: #f1f3f5;
+      color: #6c757d;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .promise-box {
+      background: #fff0f4;
+      border-radius: 16px;
+      padding: 16px;
+      margin-top: 16px;
+      text-align: left;
+      font-size: 15px;
+      border: 1px dashed #ff85a2;
+    }
+
+    .promise-box li {
+      margin-left: 20px;
+      margin-bottom: 6px;
+    }
+
+    .heart {
+      position: fixed;
+      bottom: -20px;
+      font-size: 20px;
+      animation: floatUp linear forwards;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-110vh) rotate(360deg);
+        opacity: 0;
+      }
+    }
   </style>
 </head>
 <body>
-  <h1>Xin chào, mình là Ngô Việt Tiến</h1>
-  <p>Chào mừng bạn đến với website cá nhân tại tên miền <strong>ngoviettien.id.vn</strong>.</p>
-  <div class="card">
-    <h3>Thông tin liên hệ & Dự án</h3>
-    <p>GitHub: <a href="https://github.com/tiejumke-dev">github.com/tiejumke-dev</a></p>
+
+  <!-- Màn hình 1: Lời xin lỗi -->
+  <div class="card" id="apologyCard">
+    <div class="emoji-header" id="moodEmoji">🥺</div>
+    <h1>Anh biết lỗi rồi mà...</h1>
+    <p>
+      Hôm nay anh làm <span class="highlight">em</span> buồn và giận rồi. 
+      Anh không cố ý đâu, nhìn em giận lòng anh cũng chẳng vui chút nào. 
+      Cho anh cơ hội sửa sai và bù đắp cho em nhé?
+    </p>
+    <div class="btn-group">
+      <button id="yesBtn">Em tha lỗi cho anh ❤️</button>
+      <button id="noBtn">Không tha đâu 😤</button>
+    </div>
   </div>
+
+  <!-- Màn hình 2: Khi bấm đồng ý tha lỗi -->
+  <div class="card hidden" id="forgivenCard">
+    <div class="emoji-header">🥰</div>
+    <h1>Cảm ơn bé đã tha lỗi!</h1>
+    <p>
+      Thương em nhất trên đời! Anh xin tự kiểm điểm và thực hiện nghiêm túc các điều khoản sau:
+    </p>
+    <ul class="promise-box">
+      <li>Không làm em buồn hay suy nghĩ linh tinh nữa.</li>
+      <li>Luôn lắng nghe và nhường nhịn em trong mọi tình huống.</li>
+      <li><strong>Đền bù ngay:</strong> Một chầu trà sữa / đồ ăn ngon bất cứ lúc nào em muốn!</li>
+    </ul>
+    <p style="margin-top: 18px; margin-bottom: 0; font-size: 14px; color: #888;">
+      Chụp màn hình gửi lại cho anh để nhận quà chuộc lỗi nhé 💌
+    </p>
+  </div>
+
+  <script>
+    const yesBtn = document.getElementById('yesBtn');
+    const noBtn = document.getElementById('noBtn');
+    const apologyCard = document.getElementById('apologyCard');
+    const forgivenCard = document.getElementById('forgivenCard');
+    const moodEmoji = document.getElementById('moodEmoji');
+
+    const noTexts = [
+      "Thật sự không tha à? 😢",
+      "Đừng bấm nút này mà 🥺",
+      "Nút màu hồng bên kia cơ ❤️",
+      "Anh biết lỗi thật rồi mà 😭",
+      "Tha lỗi đi anh mua trà sữa 🧋",
+      "Hết nút bấm rồi đó 😜"
+    ];
+
+    let attempt = 0;
+    let yesScale = 1;
+
+    function dodgeButton(e) {
+      if (e) e.preventDefault();
+
+      // Đổi biểu cảm và chữ trên nút
+      moodEmoji.textContent = "😭";
+      noBtn.textContent = noTexts[attempt % noTexts.length];
+      attempt++;
+
+      // Phóng to nút đồng ý
+      yesScale += 0.12;
+      yesBtn.style.transform = `scale(${Math.min(yesScale, 1.8)})`;
+
+      // Di chuyển nút "Không" sang vị trí ngẫu nhiên trong màn hình
+      noBtn.style.position = 'fixed';
+      const maxX = window.innerWidth - noBtn.offsetWidth - 20;
+      const maxY = window.innerHeight - noBtn.offsetHeight - 20;
+      const randomX = Math.max(20, Math.floor(Math.random() * maxX));
+      const randomY = Math.max(20, Math.floor(Math.random() * maxY));
+
+      noBtn.style.left = randomX + 'px';
+      noBtn.style.top = randomY + 'px';
+    }
+
+    // Hỗ trợ cả chuột trên máy tính và chạm trên điện thoại
+    noBtn.addEventListener('mouseover', dodgeButton);
+    noBtn.addEventListener('touchstart', dodgeButton);
+    noBtn.addEventListener('click', dodgeButton);
+
+    // Khi bấm tha lỗi
+    yesBtn.addEventListener('click', () => {
+      apologyCard.classList.add('hidden');
+      noBtn.classList.add('hidden');
+      forgivenCard.classList.remove('hidden');
+      startHearts();
+    });
+
+    function createHeart() {
+      const heart = document.createElement('div');
+      heart.classList.add('heart');
+      const icons = ['❤️', '💖', '💕', '🌸', '✨'];
+      heart.textContent = icons[Math.floor(Math.random() * icons.length)];
+      heart.style.left = Math.random() * 100 + 'vw';
+      heart.style.animationDuration = (Math.random() * 2 + 3) + 's';
+      heart.style.fontSize = (Math.random() * 14 + 16) + 'px';
+      document.body.appendChild(heart);
+
+      setTimeout(() => {
+        heart.remove();
+      }, 5000);
+    }
+
+    function startHearts() {
+      for (let i = 0; i < 25; i++) {
+        setTimeout(createHeart, i * 100);
+      }
+      setInterval(createHeart, 350);
+    }
+  </script>
 </body>
 </html>
