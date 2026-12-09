@@ -139,17 +139,17 @@ main{max-width:720px;margin:0 auto;padding:20px 14px 48px;display:grid;gap:18px}
   50%{transform:translateY(-4px)}
 }
 
-/* Trang 2: Khung gộp ảnh 3 + chữ kiss + ảnh 4 */
+/* Trang 2: Khung gộp ảnh 3 + chữ kiss + ảnh 4 bằng nhau và xích lại gần */
 .frame-card{
   justify-self:center;
   position:relative;
   background:rgba(255,255,255,.95);
-  padding:20px 14px 18px;
+  padding:22px 18px 18px;
   border-radius:26px;
   border:3px solid #f6cfdd;
   box-shadow:0 14px 34px rgba(165,125,165,.34);
-  max-width:min(560px,94vw);
-  width:100%;
+  width:fit-content;
+  max-width:94vw;
   margin-top:16px;
 }
 .frame-card::before{
@@ -172,27 +172,31 @@ main{max-width:720px;margin:0 auto;padding:20px 14px 48px;display:grid;gap:18px}
 .kiss-frame-row{
   display:flex;
   align-items:center;
-  justify-content:space-between;
-  gap:clamp(8px,2.5vw,18px);
+  justify-content:center;
+  gap:clamp(10px,3vw,20px);
   background:#fff7fa;
   border-radius:18px;
-  padding:12px 10px;
+  padding:14px 16px;
 }
-.kiss-frame-row img{
-  height:clamp(112px,29vw,178px);
-  width:auto;
-  max-width:36%;
-  object-fit:contain;
+.kiss-slot{
+  position:relative;
+  flex:0 0 auto;
+  overflow:hidden;
   border-radius:14px;
-  display:block;
   filter:drop-shadow(0 4px 8px rgba(140,110,150,.22));
+}
+.kiss-slot img{
+  height:clamp(124px,32vw,164px);
+  width:auto;
+  display:block;
+  border-radius:14px;
 }
 .kiss-word{
   flex:0 0 auto;
-  font-size:clamp(28px,8vw,46px);
+  font-size:clamp(28px,7.5vw,42px);
   font-weight:700;
   color:var(--rose);
-  letter-spacing:1.2px;
+  letter-spacing:1px;
   text-shadow:0 3px 10px rgba(214,75,122,.22);
 }
 
@@ -287,10 +291,14 @@ main{max-width:720px;margin:0 auto;padding:20px 14px 48px;display:grid;gap:18px}
   <!-- TRANG 2 -->
   <div class="view hidden" id="page2">
     <div class="frame-card">
-      <div class="kiss-frame-row">
-        <img src="ảnh 3.png" alt="Ảnh của anh">
-        <span class="kiss-word">kiss</span>
-        <img src="ảnh 4.png" alt="Ảnh của An">
+      <div class="kiss-frame-row" id="kissRow">
+        <div class="kiss-slot" id="kissSlot1">
+          <img id="kissImg1" src="ảnh 3.png" alt="Ảnh của anh">
+        </div>
+        <span class="kiss-word" id="kissWord">kiss</span>
+        <div class="kiss-slot" id="kissSlot2">
+          <img id="kissImg2" src="ảnh 4.png" alt="Ảnh của An">
+        </div>
       </div>
     </div>
 
@@ -375,6 +383,7 @@ forgiveBtn.addEventListener('click',()=>{
   window.scrollTo({top:0,behavior:'smooth'});
   switchBgVideo('bg2.mp4');
   switchTrack('Hôn Vào Đây Đi.mp3','Hôn Vào Đây Đi');
+  requestAnimationFrame(balanceKissPhotos);
 });
 
 backBtn.addEventListener('click',()=>{
@@ -383,7 +392,7 @@ backBtn.addEventListener('click',()=>{
   window.scrollTo({top:0,behavior:'smooth'});
   switchBgVideo('bg.mp4');
   switchTrack('Ai Ngoài Anh.mp3','Ai Ngoài Anh');
-  setTimeout(balancePhotos,50);
+  requestAnimationFrame(balancePhotos);
 });
 
 /* Trái tim bay */
@@ -401,14 +410,9 @@ for(let i=0;i<18;i++){
   wrap.appendChild(s);
 }
 
-/* Cân bằng chiều cao 2 ảnh ở trang 1 */
-const boyImg=document.getElementById('boyImg');
-const girlImg=document.getElementById('girlImg');
-const photosEl=document.getElementById('photos');
-const bubbleTail=document.getElementById('bubbleTail');
-
+/* Đo vùng hình thực tế (cắt bỏ viền trong suốt 4 phía) */
 function measureVisible(img){
-  const maxDim=220;
+  const maxDim=240;
   const scale=Math.min(1,maxDim/Math.max(img.naturalWidth,img.naturalHeight));
   const w=Math.max(1,Math.round(img.naturalWidth*scale));
   const h=Math.max(1,Math.round(img.naturalHeight*scale));
@@ -417,23 +421,39 @@ function measureVisible(img){
   const ctx=c.getContext('2d');
   ctx.drawImage(img,0,0,w,h);
   const data=ctx.getImageData(0,0,w,h).data;
-  let top=h,bottom=0;
+  let top=h,bottom=0,left=w,right=0;
   for(let y=0;y<h;y++){
     for(let x=0;x<w;x++){
       if(data[(y*w+x)*4+3]>25){
         if(y<top)top=y;
         if(y>bottom)bottom=y;
+        if(x<left)left=x;
+        if(x>right)right=x;
       }
     }
   }
-  if(bottom<=top)return {visRatio:1,topPad:0,botPad:0,aspect:img.naturalWidth/img.naturalHeight};
+  const aspect=img.naturalWidth/img.naturalHeight;
+  if(bottom<=top||right<=left){
+    return {visRatio:1,visWRatio:1,topPad:0,botPad:0,leftPad:0,aspect,visAspect:aspect};
+  }
+  const visRatio=(bottom-top+1)/h;
+  const visWRatio=(right-left+1)/w;
   return {
-    visRatio:(bottom-top+1)/h,
+    visRatio,
+    visWRatio,
     topPad:top/h,
     botPad:(h-1-bottom)/h,
-    aspect:img.naturalWidth/img.naturalHeight
+    leftPad:left/w,
+    aspect,
+    visAspect:(visWRatio*aspect)/visRatio
   };
 }
+
+/* Cân bằng chiều cao 2 ảnh ở trang 1 */
+const boyImg=document.getElementById('boyImg');
+const girlImg=document.getElementById('girlImg');
+const photosEl=document.getElementById('photos');
+const bubbleTail=document.getElementById('bubbleTail');
 
 let mBoy=null,mGirl=null;
 function balancePhotos(){
@@ -459,10 +479,54 @@ function balancePhotos(){
   }catch(e){}
 }
 
+/* Cân bằng 2 ảnh bằng nhau & cắt viền trong suốt để xích sát chữ kiss ở trang 2 */
+const kissImg1=document.getElementById('kissImg1');
+const kissImg2=document.getElementById('kissImg2');
+const kissSlot1=document.getElementById('kissSlot1');
+const kissSlot2=document.getElementById('kissSlot2');
+const kissWord=document.getElementById('kissWord');
+
+let mKiss1=null,mKiss2=null;
+function applyKissSlot(slot,img,m,visH){
+  const fullH=visH/m.visRatio;
+  const fullW=fullH*m.aspect;
+  const visW=visH*m.visAspect;
+  slot.style.width=visW.toFixed(1)+'px';
+  slot.style.height=visH.toFixed(1)+'px';
+  img.style.position='absolute';
+  img.style.maxWidth='none';
+  img.style.maxHeight='none';
+  img.style.width=fullW.toFixed(1)+'px';
+  img.style.height=fullH.toFixed(1)+'px';
+  img.style.left=(-m.leftPad*fullW).toFixed(1)+'px';
+  img.style.top=(-m.topPad*fullH).toFixed(1)+'px';
+}
+
+function balanceKissPhotos(){
+  if(!kissImg1.complete||!kissImg2.complete||!kissImg1.naturalWidth||!kissImg2.naturalWidth)return;
+  try{
+    if(!mKiss1)mKiss1=measureVisible(kissImg1);
+    if(!mKiss2)mKiss2=measureVisible(kissImg2);
+    const maxRowW=Math.min(500,window.innerWidth*0.86)-32;
+    const wordW=kissWord.offsetWidth||64;
+    const gaps=Math.min(20,Math.max(10,window.innerWidth*0.03))*2;
+    let targetVisH=Math.min(168,Math.max(115,window.innerWidth*0.32));
+    const totalVisW=targetVisH*(mKiss1.visAspect+mKiss2.visAspect)+wordW+gaps;
+    if(totalVisW>maxRowW){
+      targetVisH=Math.max(82,(maxRowW-wordW-gaps)/(mKiss1.visAspect+mKiss2.visAspect));
+    }
+    applyKissSlot(kissSlot1,kissImg1,mKiss1,targetVisH);
+    applyKissSlot(kissSlot2,kissImg2,mKiss2,targetVisH);
+  }catch(e){}
+}
+
 boyImg.addEventListener('load',balancePhotos);
 girlImg.addEventListener('load',balancePhotos);
-window.addEventListener('resize',balancePhotos);
+kissImg1.addEventListener('load',balanceKissPhotos);
+kissImg2.addEventListener('load',balanceKissPhotos);
+window.addEventListener('resize',()=>{balancePhotos();balanceKissPhotos()});
 balancePhotos();
+balanceKissPhotos();
 </script>
 </body>
 </html>
